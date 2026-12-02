@@ -1,2 +1,23 @@
-# relayone-haproxy
-RelayOne HAProxy deployment configured through .env
+# RelayOne HAProxy
+
+HAProxy принимает TCP/443 и передаёт TLS-соединение на сервер, соответствующий SNI. Маршруты задаются в `.env`. Docker Compose собирает конфиг при запуске контейнера.
+
+## Запуск
+
+```bash
+cp .env.example .env
+nano .env
+sudo docker compose run --rm --no-deps -T haproxy --check </dev/null
+sudo docker compose up -d
+sudo docker compose logs --tail=40 haproxy
+```
+
+Удалите пример из `ROUTES` и добавьте по одной строке на сервер в формате `SNI=IPv4:порт` или `SNI=домен:порт`. Для уже поднятого SSH-проброса можно указать `127.0.0.1:14421`. Туннель запускается отдельно. Повторять SNI нельзя.
+
+Чтобы применить новые строки, повторите проверку и `sudo docker compose up -d`. Compose пересоздаст HAProxy при изменении переменных. На действующем сервере заменяйте прежнюю конфигурацию в рамках одного проекта. Два контейнера не могут одновременно занять TCP/443.
+
+## Галерея
+
+Раскомментируйте в `.env` строки `COMPOSE_FILE` и `GALLERY_DOMAIN`. Направьте A-запись домена на IP входного сервера и обеспечьте входящий TCP/80 для сертификата. Выполните `sudo docker compose up -d --build`. Caddy обслуживает сайт на локальном порту 8443, а HAProxy добавляет маршрут для домена автоматически. Исходники галереи берутся из [Komorif/relayone-images](https://github.com/Komorif/relayone-images) с закреплённого коммита.
+
+В Remnawave указывайте домен входного сервера в **Address**, порт **443** и SNI нужной выходной ноды. SNI галереи направляет соединение на сайт.

@@ -1,0 +1,14 @@
+services:
+  haproxy:
+    image: haproxy:3.2-alpine
+    network_mode: host
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/opt/relayone/start.sh"]
+    environment:
+      ROUTES: "${ROUTES:-}"
+    volumes:
+      - ./start.sh:/opt/relayone/start.sh:ro
+      - ./haproxy.cfg.awk:/opt/relayone/haproxy.cfg.awk:ro

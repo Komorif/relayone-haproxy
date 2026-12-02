@@ -1,0 +1,22 @@
+services:
+  haproxy:
+    environment:
+      GALLERY_DOMAIN: "${GALLERY_DOMAIN:?Set GALLERY_DOMAIN in .env}"
+    depends_on:
+      gallery:
+        condition: service_started
+  gallery:
+    build: ./gallery
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: "${GALLERY_DOMAIN:?Set GALLERY_DOMAIN in .env}"
+      HTTP_PORT: "80"
+      HTTPS_PORT: "8443"
+      HTTPS_BIND: "127.0.0.1"
+    volumes:
+      - gallery_data:/data
+      - gallery_config:/config
+volumes:
+  gallery_data:
+  gallery_config:
