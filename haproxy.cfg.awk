@@ -18,8 +18,12 @@ function hostname(value,    labels, count, label, i) {
 function add_route(sni, endpoint,    parts, port) {
     sni = tolower(sni)
     if (!hostname(sni) || sni !~ /[.]/) fail("invalid SNI: " sni)
-    if (split(endpoint, parts, ":") != 2 || !hostname(parts[1]) ||
-        parts[2] !~ /^[0-9]+$/ || length(parts[2]) > 5) fail("expected host:port for " sni)
+    if (endpoint ~ /^\[[0-9A-Fa-f:.]+\]:[0-9]+$/ && split(endpoint, parts, /\]:/) == 2 && parts[1] ~ /:/) {
+        parts[1] = parts[1] "]"
+    } else if (split(endpoint, parts, ":") != 2 || !hostname(parts[1])) {
+        fail("expected host:port or [IPv6]:port for " sni)
+    }
+    if (parts[2] !~ /^[0-9]+$/ || length(parts[2]) > 5) fail("invalid port for " sni)
     port = parts[2] + 0
     if (port < 1 || port > 65535) fail("invalid port for " sni)
     if (sni in seen) fail("duplicate SNI: " sni)
